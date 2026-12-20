@@ -1,0 +1,1 @@
+<template><section><h3>详情补证进度</h3><p>已完成 {{complete}} / {{total}}；至少三家取得具体房型、价格、口径、税费和可订状态后运行正式决策。</p></section></template><script setup lang="ts">defineProps<{complete:number;total:number}>();</script>

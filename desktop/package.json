@@ -1,0 +1,18 @@
+{
+  "name": "trip-planner-desktop-source",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Source-mode desktop host for the existing Trip Planner backend and web UI.",
+  "main": "src/main.js",
+  "scripts": {
+    "test:node": "node --test",
+    "test:electron:isolated": "node scripts/electron-isolated-smoke.js",
+    "test:electron:packaged": "node scripts/electron-packaged-smoke.js",
+    "package:portable": "node scripts/package-portable.mjs",
+    "dev": "electron ."
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.0",
+    "electron": "44.9.1"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "metro_walk": {"eligible": 1000, "ineligible": 1001},
+  "alternative": {"price_saving": 0.15, "commute_saving": 0.20, "area_ratio": 1.15},
+  "maturity_days": 90
+}

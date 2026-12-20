@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#3f665a"/>
+  <g id="map">
+    <path d="M104 154 207 124 310 154 408 124V363L310 393 207 363 104 393Z" fill="#f6f1e8"/>
+    <path d="M207 124 310 154V393L207 363Z" fill="#eee5d8"/>
+    <path d="M207 124V363M310 154V393" fill="none" stroke="#d8cbb8" stroke-linecap="round" stroke-width="7"/>
+  </g>
+  <path d="M141 325C164 305 176 280 203 285C229 290 233 321 257 322C279 323 293 304 289 283C285 262 264 251 258 232C252 212 268 197 288 201C307 205 315 220 329 224C345 229 360 216 371 190" fill="none" stroke="#29483f" stroke-linecap="round" stroke-linejoin="round" stroke-width="20"/>
+  <path d="M141 325C164 305 176 280 203 285C229 290 233 321 257 322C279 323 293 304 289 283C285 262 264 251 258 232C252 212 268 197 288 201C307 205 315 220 329 224C345 229 360 216 371 190" fill="none" stroke="#c7774a" stroke-linecap="round" stroke-linejoin="round" stroke-width="13"/>
+  <circle cx="141" cy="325" r="9" fill="#f6f1e8" stroke="#29483f" stroke-width="6"/>
+  <g id="destination">
+    <circle cx="371" cy="190" r="22" fill="#c7774a"/>
+    <circle cx="371" cy="190" r="10" fill="#f6f1e8"/>
+  </g>
+</svg>

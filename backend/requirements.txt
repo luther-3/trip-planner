@@ -1,0 +1,28 @@
+# HelloAgents框架
+hello-agents==0.2.9
+# 0.2.9 在导入工具模块时会加载评测数据集的 snapshot_download。
+huggingface-hub>=1.27,<2
+
+# FastAPI和相关依赖
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+
+# HTTP客户端
+httpx>=0.28.1,<0.29
+requests>=2.32.0,<3
+tzdata
+
+# 环境变量管理
+python-dotenv>=1.0.0
+
+# CORS支持
+python-multipart>=0.0.9
+
+# 图片处理。高德接口直接使用 REST，不需要 MCP 服务端。
+Pillow>=13.0.0,<14
+
+# Tests
+pytest>=8.0.0
+pytest-asyncio>=0.24.0

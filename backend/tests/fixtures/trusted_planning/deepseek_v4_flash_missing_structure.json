@@ -1,0 +1,27 @@
+{
+  "city": "Test City",
+  "start_date": "2026-09-01",
+  "end_date": "2026-09-01",
+  "days": [
+    {
+      "date": "2026-09-08",
+      "day_index": 1,
+      "attractions": [
+        {
+          "name": "Museum",
+          "address": "model supplied address",
+          "location": {"longitude": 120.0, "latitude": 30.0},
+          "visit_duration": 60,
+          "description": "model supplied description"
+        }
+      ]
+    }
+  ],
+  "budget": {
+    "total_attractions": 100,
+    "total_hotels": 200,
+    "total_meals": 300,
+    "total_transportation": 40,
+    "total": null
+  }
+}

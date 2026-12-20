@@ -1,0 +1,52 @@
+name: Windows checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          architecture: x64
+
+      # Both the desktop tests and the backend launcher use the root .venv.
+      - run: python -m venv .venv
+      - run: .\.venv\Scripts\python.exe -m pip install --require-hashes -r backend/requirements-windows-py313.lock
+      - run: .\.venv\Scripts\python.exe -m pip check
+
+      - run: npm ci --ignore-scripts
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      # Capacitor's generated native configs are intentionally not in Git.
+      - run: npx --no-install cap copy
+        working-directory: frontend
+      - run: node --test tests/*.test.mjs
+        working-directory: frontend
+      - run: npx --no-install playwright install chromium
+        working-directory: frontend
+      - name: Run isolated browser tests (no backend)
+        run: npm run test:e2e
+        working-directory: frontend
+
+      - run: npm ci --ignore-scripts
+        working-directory: desktop
+      - run: npm run test:node
+        working-directory: desktop
+      - name: Run backend tests with file and network guards
+        run: node desktop/scripts/run-backend-isolated.cjs

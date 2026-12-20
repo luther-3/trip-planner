@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>行旅计划</title>
+    <link rel="stylesheet" href="trip-manager://app/manager.css">
+    <script src="trip-manager://app/manager-view.js" defer></script>
+    <script src="trip-manager://app/manager.js" defer></script>
+  </head>
+  <body>
+    <main class="shell" aria-labelledby="app-title">
+      <header class="brand-row">
+        <div class="brand-mark" aria-hidden="true">旅</div>
+        <div>
+          <p class="eyebrow">本机桌面服务</p>
+          <h1 id="app-title">行旅计划</h1>
+        </div>
+      </header>
+
+      <section class="service-card" aria-live="polite" aria-atomic="true">
+        <div class="status-line">
+          <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+          <div>
+            <p id="status-title" class="status-title">正在准备桌面服务…</p>
+            <p id="status-message" class="status-message">正在检查配置与资料位置。</p>
+          </div>
+        </div>
+        <dl class="details">
+          <div>
+            <dt>服务监听</dt>
+            <dd id="listen-address">等待后端就绪</dd>
+          </div>
+          <div>
+            <dt>本机工作台</dt>
+            <dd id="workspace-address">尚未就绪</dd>
+          </div>
+        </dl>
+      </section>
+
+      <div class="actions">
+        <button id="open-workspace" class="primary" type="button" disabled>打开规划工作台</button>
+        <button id="exit-app" class="secondary" type="button">退出并停止服务</button>
+      </div>
+      <p id="workspace-message" class="workspace-message" role="status" aria-live="polite" hidden></p>
+
+      <section class="configuration-card" aria-labelledby="configuration-title">
+        <header class="configuration-heading">
+          <div>
+            <p class="eyebrow">只保存在这台电脑</p>
+            <h2 id="configuration-title">本机 API 设置</h2>
+          </div>
+          <span id="configuration-badge" class="configuration-badge">正在读取…</span>
+        </header>
+        <p id="configuration-message" class="configuration-message" role="status" aria-live="polite">
+          正在读取本机配置；不会测试远端连接。
+        </p>
+        <div id="configuration-warning" class="configuration-warning" role="alert" hidden></div>
+        <p class="configuration-message">地址仅接受 HTTP(S)，不接受内嵌凭据、查询参数或片段。HTTP 可用于本机兼容服务，但连接未加密。</p>
+
+        <form id="configuration-form" novalidate>
+          <fieldset id="planner-fields" disabled>
+            <legend>规划文本服务</legend>
+            <label for="llm-base-url">服务地址</label>
+            <input id="llm-base-url" name="llm_base_url" type="url" autocomplete="url" maxlength="2048" placeholder="https://api.example.com/v1">
+            <label for="llm-model-id">模型名称</label>
+            <input id="llm-model-id" name="llm_model_id" type="text" maxlength="256" autocomplete="off">
+            <div class="secret-control" data-secret-field="llm_api_key">
+              <label for="llm-api-key">API Key <span class="secret-status" id="secret-status-llm_api_key"></span></label>
+              <div class="secret-input-row">
+                <input id="llm-api-key" type="password" autocomplete="new-password" maxlength="4096" data-secret-input="llm_api_key">
+                <button class="small-button" type="button" data-clear-secret="llm_api_key">清除</button>
+              </div>
+              <small>留空表示保留当前值；输入新值才会替换。当前密钥不会回填。</small>
+            </div>
+            <p id="legacy-llm-summary" class="field-note"></p>
+          </fieldset>
+
+          <fieldset id="extraction-fields" disabled>
+            <legend>结构化抽取</legend>
+            <label class="checkbox-row" for="reuse-text-service">
+              <input id="reuse-text-service" type="checkbox">
+              <span>明确使用上方文本服务</span>
+            </label>
+            <small>勾选后，保存时将当前有效的文本地址、模型和密钥复制给抽取服务；不会读取或显示现有密钥。</small>
+            <label for="extraction-base-url">抽取服务地址</label>
+            <input id="extraction-base-url" name="extraction_base_url" type="url" maxlength="2048" autocomplete="url">
+            <label for="extraction-model-id">抽取模型名称</label>
+            <input id="extraction-model-id" name="extraction_model_id" type="text" maxlength="256" autocomplete="off">
+            <div class="secret-control" data-secret-field="extraction_api_key">
+              <label for="extraction-api-key">抽取 API Key <span class="secret-status" id="secret-status-extraction_api_key"></span></label>
+              <div class="secret-input-row">
+                <input id="extraction-api-key" type="password" autocomplete="new-password" maxlength="4096" data-secret-input="extraction_api_key">
+                <button class="small-button" type="button" data-clear-secret="extraction_api_key">清除</button>
+              </div>
+              <small>未勾选复用时，留空保留原独立密钥。</small>
+            </div>
+          </fieldset>
+
+          <fieldset id="ocr-fields" disabled>
+            <legend>截图识别（OCR）</legend>
+            <p id="ocr-capability-note" class="field-note" aria-live="polite">未配置 OCR 时，截图识别及依赖 OCR 的入口保持关闭。</p>
+            <label id="enable-screenshot-row" class="checkbox-row" for="enable-screenshot-features" hidden>
+              <input id="enable-screenshot-features" type="checkbox">
+              <span>本次保存时显式启用截图识别与完整酒店图像/列表/薄流程</span>
+            </label>
+            <small id="enable-screenshot-note" class="field-note" hidden>这是一次性启用动作，需要完整 OCR、结构化抽取和高德服务凭据；不勾选或只更换密钥不会改变已有功能开关。本页不提供关闭旧功能。</small>
+            <label for="ocr-base-url">OCR 服务地址</label>
+            <input id="ocr-base-url" name="ocr_base_url" type="url" maxlength="2048" autocomplete="url">
+            <label for="ocr-model-id">主模型名称</label>
+            <input id="ocr-model-id" name="ocr_model_id" type="text" maxlength="256" autocomplete="off">
+            <label for="ocr-fallback-model-id">备用模型名称（可选）</label>
+            <input id="ocr-fallback-model-id" name="ocr_fallback_model_id" type="text" maxlength="256" autocomplete="off">
+            <div class="secret-control" data-secret-field="ocr_api_key">
+              <label for="ocr-api-key">OCR API Key <span class="secret-status" id="secret-status-ocr_api_key"></span></label>
+              <div class="secret-input-row">
+                <input id="ocr-api-key" type="password" autocomplete="new-password" maxlength="4096" data-secret-input="ocr_api_key">
+                <button class="small-button" type="button" data-clear-secret="ocr_api_key">清除</button>
+              </div>
+            </div>
+            <small>未配 OCR 时，截图识别及依赖 OCR 的入口保持关闭。</small>
+          </fieldset>
+
+          <fieldset id="amap-fields" disabled>
+            <legend>高德地图服务</legend>
+            <div class="secret-control" data-secret-field="amap_api_key">
+              <label for="amap-api-key">服务端 Key（POI/路线）<span class="secret-status" id="secret-status-amap_api_key"></span></label>
+              <div class="secret-input-row">
+                <input id="amap-api-key" type="password" autocomplete="new-password" maxlength="4096" data-secret-input="amap_api_key">
+                <button class="small-button" type="button" data-clear-secret="amap_api_key">清除</button>
+              </div>
+            </div>
+            <div class="secret-control" data-secret-field="amap_web_js_key">
+              <label for="amap-web-js-key">网页 JS Key <span class="secret-status" id="secret-status-amap_web_js_key"></span></label>
+              <div class="secret-input-row">
+                <input id="amap-web-js-key" type="password" autocomplete="new-password" maxlength="4096" data-secret-input="amap_web_js_key">
+                <button class="small-button" type="button" data-clear-secret="amap_web_js_key">清除</button>
+              </div>
+            </div>
+            <div class="secret-control" data-secret-field="amap_security_js_code">
+              <label for="amap-security-js-code">网页安全码 <span class="secret-status" id="secret-status-amap_security_js_code"></span></label>
+              <div class="secret-input-row">
+                <input id="amap-security-js-code" type="password" autocomplete="new-password" maxlength="4096" data-secret-input="amap_security_js_code">
+                <button class="small-button" type="button" data-clear-secret="amap_security_js_code">清除</button>
+              </div>
+            </div>
+            <small>网页地图配置可留空；未配置时仅地图局部不可用，不影响已保存行程。</small>
+          </fieldset>
+
+          <fieldset id="mobile-fields" disabled>
+            <legend>手机访问本机服务</legend>
+            <label for="service-port">服务端口（1–65535）</label>
+            <input id="service-port" name="port" type="number" min="1" max="65535" step="1" value="8000">
+            <div class="secret-control" data-secret-field="app_access_password">
+              <label for="app-access-password">电脑连接密码 <span class="secret-status" id="secret-status-app_access_password"></span></label>
+              <div class="secret-input-row">
+                <input id="app-access-password" type="password" autocomplete="new-password" maxlength="1024" data-secret-input="app_access_password">
+                <button class="small-button" type="button" data-clear-secret="app_access_password">清除</button>
+              </div>
+              <div class="secret-input-row">
+                <button class="small-button" type="button" id="generate-password">生成随机密码</button>
+                <button class="small-button" type="button" id="show-password" aria-pressed="false">显示新密码</button>
+              </div>
+              <small>请在保存前记下新密码。改密重启后，手机和网页都需要重新登录。仅在可信局域网使用。</small>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="configuration-actions">
+          <button id="save-configuration" class="primary" type="button" disabled>校验并保存（不调用 API）</button>
+          <button id="discard-configuration" class="secondary" type="button" disabled>取消更改</button>
+        </div>
+      </section>
+
+      <footer>
+        <p>本窗口只管理由本程序启动的后端；不会接管或结束其他服务。</p>
+        <p>显示本机地址不代表手机网络或防火墙已连通。</p>
+        <p>API 设置仅写入本机外置配置；此处不会验证远端连通、额度或余额。</p>
+      </footer>
+    </main>
+  </body>
+</html>
