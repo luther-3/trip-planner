@@ -4,7 +4,7 @@
 
 行旅计划把这些问题放到同一份行程里处理。先排景点，再选住宿。你在订房平台上按预算筛选，把列表截图交给程序核对，从最多 5 家候选里选定酒店，最后按实际住宿位置安排每天的行程。**程序不会替你下单、订房或购票。**
 
-[从源码启动](#从源码启动) · [配置与使用](docs/guide.md) · [开发与验证](docs/development.md) · [安全与隐私](SECURITY.md)
+[首发说明](docs/first-beta.md) · [从源码启动](#从源码启动) · [配置与使用](docs/guide.md) · [开发与验证](docs/development.md) · [安全与隐私](SECURITY.md)
 
 <p>
   <img src="docs/images/workspace.png" width="66%" alt="桌面工作台：新建旅程，选择日期和旅行偏好">
@@ -30,14 +30,25 @@
 | Android 伴侣 | 在线规划、保存行程、离线查看、资料暂存与备份 | 新规划需连接电脑；首次登录可能需要再次输入密码 |
 | iOS | 有共享源码与工程 | 尚未完成独立构建和真机验收 |
 
-当前提供源码使用说明，不承诺已有签名安装包。项目面向个人实例，不提供公共云服务或多用户资料隔离。行程和原图保存在本地，但模型、视觉识别和地图查询会向所配置的服务发送数据，可能计费。
+**当前是源码测试版，不含安装包。** 项目面向个人实例，不提供公共云服务或多用户资料隔离。行程和原图保存在本地，但模型、视觉识别和地图查询会向所配置的服务发送数据，可能计费。
 
 ## 从源码启动
 
-使用 Windows PowerShell、系统安装的 **CPython 3.13 x64** 和 **Node.js 24**。在仓库根目录打开新终端，不要从另一个已激活的虚拟环境创建环境。以下为首次安装：
+使用 Windows PowerShell、系统安装的 **CPython 3.13 x64** 和 **Node.js 24**。在仓库根目录打开新终端，不要从另一个已激活的虚拟环境创建环境。先创建虚拟环境：
 
 ```powershell
 py -3.13 -m venv .venv
+```
+
+如果系统提示找不到 `py` 或 `No installed Python found`，先确认已安装 3.13，再用实际解释器路径替代上一条命令。例如，使用 Windows 默认的个人安装位置：
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" -m venv .venv
+```
+
+以上两种方式只需成功执行一种。然后安装依赖并构建网页：
+
+```powershell
 .\.venv\Scripts\python.exe -m pip install --require-hashes -r backend\requirements-windows-py313.lock
 .\.venv\Scripts\python.exe -m pip check
 npm.cmd ci --prefix frontend --ignore-scripts
@@ -55,6 +66,8 @@ node node_modules/electron/install.js
 $profileDir = Join-Path $env:LOCALAPPDATA 'TripPlannerSource'
 npm.cmd run dev -- --trip-user-data-dir "$profileDir" --trip-config "$profileDir\config\desktop.env"
 ```
+
+首次安装 Electron 需要下载对应版本的运行时，`npm ci` 成功不代表运行时已下载。若下载长时间没有进展，请检查网络或参阅[开发说明](docs/development.md#桌面运行时下载)，不要关闭 TLS 校验。
 
 首次使用请选择一个未使用过的目录。以后用相同的目录和参数启动。填写连接密码、模型地址、模型 ID、模型密钥和高德 Web 服务 Key，确认创建本机资料。等服务就绪，点击“打开规划工作台”。桌面向导会启用局域网访问，仅在可信网络使用；只想在本机使用，请选方式二。
 

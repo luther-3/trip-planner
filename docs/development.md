@@ -35,6 +35,12 @@ flowchart TD
 
 前端开发可在一个终端启动配置为 development 的后端，在另一终端进入 frontend 执行 `npm.cmd run dev`。默认 Vite 会代理到 8000，切勿用它替代隔离测试服务器。使用生产同源入口验证网页地图和完整的发行行为。
 
+## 桌面运行时下载
+
+在 desktop 目录执行 `node node_modules/electron/install.js` 下载锁定版本。若 npm 依赖已装好但出现运行时缺失，请单独重试这一条，不必重建 Python 环境或清空资料。
+
+已有可信的 Electron 下载缓存时，可在当前 PowerShell 会话把 `$env:electron_config_cache` 指向缓存根目录，再执行安装命令。这里需要的是下载工具的缓存目录结构，不是单个 ZIP 或解压后的应用目录。使用依赖包提供的校验值，不跳过完整性验证。
+
 ## 测试顺序
 
 在仓库根目录运行。测试环境不需要个人 API Key。不要在后端或桌面测试运行时重建前端，避免 Vite 暂时清空 dist。
