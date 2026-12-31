@@ -700,45 +700,22 @@ def test_packaged_guard_checks_realpath_of_config_and_data_symlinks(tmp_path: Pa
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows directory junction semantics")
 def test_packaged_guard_rejects_data_directory_junction_into_install_tree(tmp_path: Path) -> None:
+    import _winapi
+
     from app.desktop_runtime import DesktopRuntimeError, validate_packaged_paths
 
-    install_root, frontend_dist, config_path, _data_dir, _database_path, settings = _packaged_fixture(tmp_path)
+    junction = tmp_path / "用户 数据" / "data-junction"
+    install_root, frontend_dist, config_path, _, _, settings = _packaged_fixture(
+        tmp_path, raw_data_dir=str(junction)
+    )
     internal_data = install_root / "user-data"
     internal_data.mkdir()
-    junction = tmp_path / "用户 数据" / "data-junction"
-    child_env = os.environ.copy()
-    child_env["TRIP_TEST_JUNCTION_LINK"] = str(junction)
-    child_env["TRIP_TEST_JUNCTION_TARGET"] = str(internal_data)
-    command = (
-        "$ErrorActionPreference='Stop'; "
-        "New-Item -ItemType Junction -Path $env:TRIP_TEST_JUNCTION_LINK "
-        "-Target $env:TRIP_TEST_JUNCTION_TARGET | Out-Null"
-    )
-    try:
-        created = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
-            env=child_env,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            timeout=15,
-            shell=False,
-            check=False,
-        )
-    except FileNotFoundError:
-        pytest.skip("Windows PowerShell is unavailable for junction setup")
-    if created.returncode != 0:
-        detail = (created.stderr + created.stdout).strip()[-400:]
-        pytest.skip(f"host could not create an isolated NTFS junction: {detail}")
-
     settings.app_data_dir = junction
-    config_path.write_text(
-        config_path.read_text(encoding="utf-8").replace(
-            f"APP_DATA_DIR={_data_dir}", f"APP_DATA_DIR={junction}"
-        ),
-        encoding="utf-8",
-    )
+    # Create a real NTFS junction without starting a shell on the CI runner.
+    _winapi.CreateJunction(str(internal_data), str(junction))
     try:
+        assert junction.is_junction()
+        assert junction.samefile(internal_data)
         with pytest.raises(DesktopRuntimeError) as error:
             validate_packaged_paths(
                 settings,
@@ -750,6 +727,8 @@ def test_packaged_guard_rejects_data_directory_junction_into_install_tree(tmp_pa
     finally:
         # Remove only the newly-created junction itself; its target stays put.
         os.rmdir(junction)
+    assert not os.path.lexists(junction)
+    assert internal_data.is_dir()
 
 
 def test_packaged_inspect_error_is_safely_serialized_and_does_not_create_db(tmp_path: Path) -> None:
